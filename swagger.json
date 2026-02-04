@@ -1,0 +1,128 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Gestion Agenda PME",
+    "version": "1.0.0",
+    "description": "Documentation Swagger pour l'API de gestion d'agenda pour PME comme les coiffeurs"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Serveur local"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "client_id": { "type": "string" },
+          "professional_id": { "type": "string" },
+          "type_id": { "type": "string" },
+          "scheduled_time": { "type": "string", "format": "date-time" },
+          "duration_minutes": { "type": "integer" },
+          "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] }
+        },
+        "required": ["client_id", "professional_id", "type_id", "scheduled_time", "duration_minutes"]
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "user_id": { "type": "string" },
+          "preferences": { "type": "string" },
+          "is_active": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Professional": {
+        "type": "object",
+        "properties": {
+          "user_id": { "type": "string" },
+          "business_name": { "type": "string" },
+          "specialization": { "type": "string" },
+          "tax_number": { "type": "string" },
+          "business_address": { "type": "string" },
+          "phone_number": { "type": "string" },
+          "is_admin": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["user_id", "business_name", "specialization"]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "format": "password" }
+        },
+        "required": ["email", "password"]
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" }
+        }
+      }
+    }
+  },
+  "security": [
+    { "bearerAuth": [] }
+  ],
+  "paths": {
+    "/appointments": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "Récupérer tous les rendez-vous",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Liste des rendez-vous",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Appointment" }
+                }
+              }
+            }
+          },
+          "500": { "description": "Erreur serveur" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": ["Authentification"],
+        "summary": "Connexion d'un utilisateur",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token JWT retourné",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Token" }
+              }
+            }
+          },
+          "401": { "description": "Identifiants invalides" }
+        }
+      }
+    }
+
+  }
+}
